@@ -13,6 +13,10 @@ export function ThemeToggle({ className = "" }: { className?: string }) {
   function toggle() {
     const next = currentTheme() === "dark" ? "light" : "dark";
     document.documentElement.dataset.theme = next;
+    // Status bar / browser chrome follows the chosen theme (matches the top bar colour).
+    document
+      .querySelectorAll('meta[name="theme-color"]')
+      .forEach((m) => m.setAttribute("content", next === "dark" ? "#171c26" : "#ffffff"));
     try {
       localStorage.setItem("theme", next);
     } catch {
