@@ -30,7 +30,7 @@ export function ExerciseLibrary({ exercises }: { exercises: ExerciseDTO[] }) {
         <button
           type="button"
           onClick={() => setEditor({ mode: "new" })}
-          className="flex shrink-0 items-center gap-1.5 rounded-xl bg-ink px-4 text-[15px] font-semibold whitespace-nowrap text-paper hover:opacity-90"
+          className="flex shrink-0 items-center gap-1.5 rounded-xl bg-accent px-4 text-[15px] font-semibold whitespace-nowrap text-on-accent hover:opacity-90"
         >
           <IconLog className="h-4 w-4" />
           Add
@@ -43,7 +43,7 @@ export function ExerciseLibrary({ exercises }: { exercises: ExerciseDTO[] }) {
           <button
             type="button"
             onClick={() => setEditor({ mode: "new" })}
-            className="mt-4 inline-flex items-center gap-1.5 rounded-xl bg-ink px-5 py-3 text-[15px] font-semibold text-paper hover:opacity-90"
+            className="mt-4 inline-flex items-center gap-1.5 rounded-xl bg-accent px-5 py-3 text-[15px] font-semibold text-on-accent hover:opacity-90"
           >
             <IconLog className="h-4 w-4" />
             Add exercise
@@ -169,8 +169,8 @@ function ExerciseForm({ exercise, initialName, onDone }: { exercise: ExerciseDTO
           {MUSCLE_GROUPS.map((g) => (
             <label
               key={g.id}
-              className={`flex cursor-pointer items-center justify-center rounded-xl border px-2 py-2.5 text-[15px] font-semibold has-focus-visible:outline-2 has-focus-visible:outline-ink ${
-                group === g.id ? "border-ink bg-ink text-paper" : "border-rule bg-surface hover:bg-paper"
+              className={`flex cursor-pointer items-center justify-center rounded-xl border px-2 py-2.5 text-[15px] font-semibold has-focus-visible:outline-2 has-focus-visible:outline-accent ${
+                group === g.id ? "border-accent bg-accent text-on-accent" : "border-rule bg-surface hover:bg-paper"
               }`}
             >
               <input type="radio" name="group" value={g.id} checked={group === g.id} onChange={() => setGroup(g.id)} className="sr-only" />
@@ -190,7 +190,7 @@ function ExerciseForm({ exercise, initialName, onDone }: { exercise: ExerciseDTO
         <button
           type="submit"
           disabled={pending || !name.trim()}
-          className="w-full rounded-xl bg-ink py-3.5 text-[17px] font-semibold text-paper hover:opacity-90 disabled:opacity-30"
+          className="w-full rounded-xl bg-accent py-3.5 text-[17px] font-semibold text-on-accent hover:opacity-90 disabled:opacity-30"
         >
           {pending ? "Saving…" : exercise ? "Save changes" : "Add exercise"}
         </button>

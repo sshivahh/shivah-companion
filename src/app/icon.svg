@@ -1,6 +1,11 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-  <rect width="64" height="64" rx="14" fill="#16213e"/>
-  <rect x="12" y="27" width="40" height="11" rx="3" fill="#ffe04d"/>
-  <rect x="12" y="16" width="40" height="3" rx="1.5" fill="#f2f4f7" opacity=".35"/>
-  <rect x="12" y="46" width="28" height="3" rx="1.5" fill="#f2f4f7" opacity=".35"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 164 164">
+  <!-- The quatro logo. Black on light browser tabs, white on dark ones. -->
+  <style>
+    path { fill: #000; }
+    @media (prefers-color-scheme: dark) { path { fill: #fff; } }
+  </style>
+  <path d="M82 82H164V82C164 127.287 127.287 164 82 164V164V82Z"/>
+  <path d="M0 164L0 82V82C45.2873 82 82 118.713 82 164V164H0Z"/>
+  <path d="M0 82.0001L0 0.00012207C45.2873 0.00012207 82 36.7128 82 82.0001L0 82.0001Z"/>
+  <path d="M164 82H82V82C82 36.7127 118.713 0 164 0V0V82Z"/>
 </svg>

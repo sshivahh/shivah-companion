@@ -147,7 +147,7 @@ export function CalendarView({
                     fill
                       ? "font-semibold text-mark-ink"
                       : isToday
-                        ? "font-bold ring-[1.5px] ring-ink"
+                        ? "font-bold ring-[1.5px] ring-accent"
                         : d > today
                           ? "text-pencil/60"
                           : ""
@@ -272,7 +272,7 @@ function FilterChip({
       aria-checked={active}
       onClick={onClick}
       className={`flex shrink-0 items-center gap-2 rounded-full border px-3.5 py-1.5 text-[15px] font-semibold ${
-        active ? "border-ink bg-ink text-paper" : "border-rule bg-surface text-ink"
+        active ? "border-accent bg-accent text-on-accent" : "border-rule bg-surface text-ink"
       }`}
     >
       {color && <span aria-hidden className="h-2.5 w-2.5 rounded-full" style={{ background: color }} />}

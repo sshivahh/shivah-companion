@@ -1,12 +1,13 @@
 import type { Metadata, Viewport } from "next";
 import { Schibsted_Grotesk } from "next/font/google";
 import { ServiceWorker } from "@/components/service-worker";
+import { THEME_BOOT_SCRIPT } from "@/lib/theme-boot";
 import "./globals.css";
 
 const schibsted = Schibsted_Grotesk({ variable: "--font-schibsted", subsets: ["latin"] });
 
 export const metadata: Metadata = {
-  title: "Companion",
+  title: "Shivah",
   description: "Lesson log and monthly calendar",
   appleWebApp: { capable: true, title: "Companion", statusBarStyle: "default" },
 };
@@ -22,15 +23,13 @@ export const viewport: Viewport = {
   ],
 };
 
-// Runs before first paint: apply the saved theme, and point the browser/status-bar colour at it.
-const themeScript = `try{var t=localStorage.getItem("theme");if(t==="light"||t==="dark"){document.documentElement.dataset.theme=t;var c=t==="dark"?"#171c26":"#ffffff";var f=function(){document.querySelectorAll('meta[name="theme-color"]').forEach(function(m){m.setAttribute("content",c)})};f();document.addEventListener("DOMContentLoaded",f)}}catch(e){}`;
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="en" className={`${schibsted.variable} antialiased`} suppressHydrationWarning>
       <head>
         {/* Apply the saved theme before first paint to avoid a flash. */}
-        <script dangerouslySetInnerHTML={{ __html: themeScript }} />
+        <script dangerouslySetInnerHTML={{ __html: THEME_BOOT_SCRIPT }} />
       </head>
       <body className="min-h-dvh">
         {children}

@@ -165,7 +165,7 @@ function AddButtons({ onAdd, className = "" }: { onAdd: (type: "income" | "expen
       >
         + Money in
       </button>
-      <button type="button" onClick={() => onAdd("expense")} className="rounded-xl bg-ink py-3.5 text-[17px] font-semibold text-paper hover:opacity-90">
+      <button type="button" onClick={() => onAdd("expense")} className="rounded-xl bg-accent py-3.5 text-[17px] font-semibold text-on-accent hover:opacity-90">
         − Money out
       </button>
     </div>

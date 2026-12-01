@@ -56,7 +56,7 @@ export function StudentsManager({
           />
           <button
             disabled={pending || !name.trim()}
-            className="shrink-0 rounded-xl bg-ink px-5 text-[17px] font-semibold text-paper disabled:opacity-30"
+            className="shrink-0 rounded-xl bg-accent px-5 text-[17px] font-semibold text-on-accent disabled:opacity-30"
           >
             Add
           </button>
@@ -231,7 +231,7 @@ function Editor({ student, total, onDone }: { student: StudentDTO; total: number
             onDone();
           })
         }
-        className="w-full rounded-xl bg-ink py-3.5 text-[17px] font-semibold text-paper disabled:opacity-30"
+        className="w-full rounded-xl bg-accent py-3.5 text-[17px] font-semibold text-on-accent disabled:opacity-30"
       >
         Save changes
       </button>

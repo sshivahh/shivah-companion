@@ -26,7 +26,7 @@ export function Register({
         <p className="mt-1 text-[15px] text-pencil">Add the people you teach, then mark their lessons here.</p>
         <Link
           href="/lessons/students"
-          className="mt-4 inline-flex rounded-xl bg-ink px-4 py-2.5 text-[15px] font-semibold text-paper"
+          className="mt-4 inline-flex rounded-xl bg-accent px-4 py-2.5 text-[15px] font-semibold text-on-accent"
         >
           Add a student
         </Link>

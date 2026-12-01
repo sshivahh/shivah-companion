@@ -6,6 +6,8 @@
   --ink: #16213e;
   --pencil: #657089;
   --rule: #dfe3ea;
+  --accent: #16213e; /* primary: main buttons, selected items */
+  --on-accent: #f2f4f7; /* text on top of the primary colour */
   color-scheme: light;
 }
 
@@ -17,6 +19,8 @@
     --ink: #e6eaf2;
     --pencil: #8b94a7;
     --rule: #262d3a;
+    --accent: #e6eaf2;
+    --on-accent: #0f131b;
     color-scheme: dark;
   }
 }
@@ -27,6 +31,8 @@
   --ink: #e6eaf2;
   --pencil: #8b94a7;
   --rule: #262d3a;
+  --accent: #e6eaf2;
+  --on-accent: #0f131b;
   color-scheme: dark;
 }
 
@@ -43,6 +49,8 @@
 }
 
 @theme inline {
+  --color-accent: var(--accent);
+  --color-on-accent: var(--on-accent);
   --color-paper: var(--paper);
   --color-surface: var(--surface);
   --color-ink: var(--ink);

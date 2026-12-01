@@ -114,7 +114,7 @@ function ConfirmDialog({
             type="button"
             onClick={() => onClose(true)}
             className={`rounded-xl py-3 text-[17px] font-semibold hover:opacity-90 ${
-              destructive ? "bg-red-600 text-white dark:bg-red-500" : "bg-ink text-paper"
+              destructive ? "bg-red-600 text-white dark:bg-red-500" : "bg-accent text-on-accent"
             }`}
           >
             {confirmLabel}

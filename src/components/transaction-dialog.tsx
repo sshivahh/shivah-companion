@@ -214,7 +214,7 @@ function TransactionForm({
           type="button"
           onClick={save}
           disabled={pending || amount <= 0}
-          className="w-full rounded-xl bg-ink py-3.5 text-[17px] font-semibold text-paper hover:opacity-90 disabled:opacity-30"
+          className="w-full rounded-xl bg-accent py-3.5 text-[17px] font-semibold text-on-accent hover:opacity-90 disabled:opacity-30"
         >
           {pending ? "Saving…" : editing ? "Save changes" : isIn ? "Add money in" : "Add money out"}
         </button>

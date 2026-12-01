@@ -48,7 +48,7 @@ export function AgendaView({
         <button
           type="button"
           onClick={() => openNew()}
-          className="w-full rounded-xl bg-ink py-3.5 text-[17px] font-semibold text-paper active:opacity-80 md:w-auto md:px-6 md:py-3"
+          className="w-full rounded-xl bg-accent py-3.5 text-[17px] font-semibold text-on-accent active:opacity-80 md:w-auto md:px-6 md:py-3"
         >
           Log a lesson
         </button>
@@ -82,7 +82,7 @@ export function AgendaView({
           <button
             type="button"
             onClick={() => openNew()}
-            className="rounded-lg bg-ink px-4 py-2 text-[15px] font-semibold text-paper hover:opacity-90"
+            className="rounded-lg bg-accent px-4 py-2 text-[15px] font-semibold text-on-accent hover:opacity-90"
           >
             Log a lesson
           </button>

@@ -59,7 +59,7 @@ export function DatePicker({
             >
               <span
                 className={`grid h-9 w-9 place-items-center rounded-full text-[17px] tabular-nums ${
-                  selected ? "bg-ink font-semibold text-paper" : d === today ? "font-bold ring-[1.5px] ring-ink" : "hover:bg-rule/50"
+                  selected ? "bg-accent font-semibold text-on-accent" : d === today ? "font-bold ring-[1.5px] ring-accent" : "hover:bg-rule/50"
                 }`}
               >
                 {parseYmd(d).d}

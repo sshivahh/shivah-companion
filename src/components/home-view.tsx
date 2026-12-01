@@ -203,7 +203,7 @@ function QuickAction({
       onClick={onClick}
       className={`rounded-xl px-2 py-3 text-[15px] font-semibold active:opacity-80 ${
         primary
-          ? "bg-ink text-paper"
+          ? "bg-accent text-on-accent"
           : `border border-rule bg-surface ${tone === "in" ? "text-emerald-700 dark:text-emerald-400" : "text-ink"}`
       }`}
     >

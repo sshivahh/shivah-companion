@@ -1,33 +1,14 @@
 "use client";
 
+import { toggleMode } from "@/lib/theme-store";
 import { IconMoon, IconSun } from "./icons";
 
-function currentTheme(): "light" | "dark" {
-  const set = document.documentElement.dataset.theme;
-  if (set === "light" || set === "dark") return set;
-  return window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
-}
-
-/** Switches between light and dark and remembers the choice on this device. */
+/** Switches between your light and dark theme (chosen in Settings → Theme). Saved on this device. */
 export function ThemeToggle({ className = "" }: { className?: string }) {
-  function toggle() {
-    const next = currentTheme() === "dark" ? "light" : "dark";
-    document.documentElement.dataset.theme = next;
-    // Status bar / browser chrome follows the chosen theme (matches the top bar colour).
-    document
-      .querySelectorAll('meta[name="theme-color"]')
-      .forEach((m) => m.setAttribute("content", next === "dark" ? "#171c26" : "#ffffff"));
-    try {
-      localStorage.setItem("theme", next);
-    } catch {
-      // Private mode etc. — the switch still applies for this visit.
-    }
-  }
-
   return (
     <button
       type="button"
-      onClick={toggle}
+      onClick={() => toggleMode()}
       aria-label="Switch between light and dark theme"
       title="Switch theme"
       className={`grid h-10 w-10 place-items-center rounded-full border border-rule bg-surface text-ink hover:bg-paper ${className}`}

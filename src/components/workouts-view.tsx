@@ -54,7 +54,7 @@ export function WorkoutsView(
         </nav>
         <Link
           href={`/workouts/new?d=${date ?? props.today}`}
-          className="flex shrink-0 items-center gap-1.5 rounded-xl bg-ink px-4 py-2.5 text-[15px] font-semibold whitespace-nowrap text-paper hover:opacity-90"
+          className="flex shrink-0 items-center gap-1.5 rounded-xl bg-accent px-4 py-2.5 text-[15px] font-semibold whitespace-nowrap text-on-accent hover:opacity-90"
         >
           <IconLog className="h-4 w-4" />
           Log workout
@@ -103,9 +103,9 @@ function DayView({ today, date, workouts }: { today: string; date: string; worko
                 href={`/workouts?d=${day}`}
                 aria-current={selected ? "date" : undefined}
                 aria-label={`${EN_DAYS[weekday(day)]} ${parseYmd(day).d}${first ? `, ${titleOf(first)} workout` : ""}`}
-                className={`flex flex-col items-center gap-1 rounded-xl py-1.5 ${selected ? "bg-ink text-paper" : "hover:bg-paper"}`}
+                className={`flex flex-col items-center gap-1 rounded-xl py-1.5 ${selected ? "bg-accent text-on-accent" : "hover:bg-paper"}`}
               >
-                <span className={`text-[12px] ${selected ? "text-paper/70" : "text-pencil"}`}>{WEEK_LETTERS[i]}</span>
+                <span className={`text-[12px] ${selected ? "text-on-accent/70" : "text-pencil"}`}>{WEEK_LETTERS[i]}</span>
                 <span className={`text-[17px] font-semibold tabular-nums ${!selected && day > today ? "text-pencil/60" : ""}`}>{parseYmd(day).d}</span>
                 <span aria-hidden className="h-1.5 w-1.5 rounded-full" style={{ background: first ? colorOf(first) : "transparent" }} />
               </Link>
@@ -125,7 +125,7 @@ function DayView({ today, date, workouts }: { today: string; date: string; worko
             <p className="mt-1 text-[15px] text-pencil">Log one to track your sets, weights and reps.</p>
             <Link
               href={`/workouts/new?d=${date}`}
-              className="mt-4 inline-flex items-center gap-1.5 rounded-xl bg-ink px-5 py-3 text-[15px] font-semibold text-paper hover:opacity-90"
+              className="mt-4 inline-flex items-center gap-1.5 rounded-xl bg-accent px-5 py-3 text-[15px] font-semibold text-on-accent hover:opacity-90"
             >
               <IconLog className="h-4 w-4" />
               Log workout
@@ -258,7 +258,7 @@ function CalendarView({ today, month, workouts }: { today: string; month: string
               >
                 <span
                   className={`grid h-8 w-8 shrink-0 place-items-center rounded-full text-[17px] tabular-nums md:self-start ${
-                    has ? "font-semibold text-mark-ink" : day === today ? "font-bold ring-[1.5px] ring-ink" : day > today ? "text-pencil/60" : ""
+                    has ? "font-semibold text-mark-ink" : day === today ? "font-bold ring-[1.5px] ring-accent" : day > today ? "text-pencil/60" : ""
                   }`}
                   style={has ? { background: colorOf(list[0]) } : undefined}
                 >

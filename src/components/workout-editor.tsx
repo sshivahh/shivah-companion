@@ -269,7 +269,7 @@ export function WorkoutEditor({
         <button
           type="button"
           onClick={() => addExercise()}
-          className="flex w-full items-center justify-center gap-2 rounded-2xl bg-ink py-4 text-[17px] font-semibold text-paper hover:opacity-90"
+          className="flex w-full items-center justify-center gap-2 rounded-2xl bg-accent py-4 text-[17px] font-semibold text-on-accent hover:opacity-90"
         >
           <IconLog className="h-5 w-5" />
           {exercises.length ? "Add another exercise" : "Add exercise"}
@@ -316,7 +316,7 @@ export function WorkoutEditor({
             type="button"
             onClick={save}
             disabled={pending || exercises.length === 0}
-            className="rounded-xl bg-ink px-6 py-3 text-[17px] font-semibold text-paper hover:opacity-90 disabled:opacity-30"
+            className="rounded-xl bg-accent px-6 py-3 text-[17px] font-semibold text-on-accent hover:opacity-90 disabled:opacity-30"
           >
             {pending ? "Saving…" : "Save workout"}
           </button>

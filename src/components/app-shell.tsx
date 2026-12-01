@@ -21,6 +21,7 @@ import {
 } from "./icons";
 import { ConfirmProvider } from "./confirm-dialog";
 import { LessonDialogProvider } from "./lesson-dialog";
+import { Logo } from "./logo";
 import { ThemeToggle } from "./theme-toggle";
 
 type Crumb = { label: string; href?: string };
@@ -99,9 +100,7 @@ function SidebarContent({ onNavigate, onClose }: { onNavigate?: () => void; onCl
     <>
       <div className="flex h-16 shrink-0 items-center justify-between gap-3 border-b border-rule px-6">
         <Link href="/" onClick={onNavigate} className="flex items-center gap-3">
-          <span aria-hidden className="grid h-8 w-8 place-items-center rounded-lg bg-ink">
-            <span className="h-2.5 w-5 rounded-sm bg-[#ffe04d]" />
-          </span>
+          <Logo className="h-7 w-7 text-ink" />
           <span className="text-[19px] font-bold tracking-tight">sshivahh</span>
         </Link>
         {onClose && (
@@ -253,9 +252,7 @@ function TopBar({ today, onMenu }: { today: string; onMenu: () => void }) {
             <IconMenu className="h-6 w-6" />
           </button>
           <Link href="/" className="flex items-center gap-2.5">
-            <span aria-hidden className="grid h-7 w-7 place-items-center rounded-md bg-ink">
-              <span className="h-2 w-4 rounded-sm bg-[#ffe04d]" />
-            </span>
+            <Logo className="h-6 w-6 text-ink" />
             <span className="text-[17px] font-bold tracking-tight">sshivahh</span>
           </Link>
         </div>

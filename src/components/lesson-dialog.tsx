@@ -160,11 +160,11 @@ function LessonForm({
               aria-selected={active}
               onClick={() => onSwitch({ mode: "edit", lesson: l, siblings })}
               className={`shrink-0 rounded-full border px-3.5 py-1.5 text-[15px] font-semibold ${
-                active ? "border-ink bg-ink text-paper" : "border-rule bg-surface hover:bg-paper"
+                active ? "border-accent bg-accent text-on-accent" : "border-rule bg-surface hover:bg-paper"
               }`}
             >
               <span className="tabular-nums">{l.time ?? "No time"}</span>
-              <span className={`ml-1.5 font-normal ${active ? "text-paper/70" : "text-pencil"}`}>
+              <span className={`ml-1.5 font-normal ${active ? "text-on-accent/70" : "text-pencil"}`}>
                 {l.studentIds.map(nameOf).filter(Boolean).join(", ")}
               </span>
             </button>
@@ -176,7 +176,7 @@ function LessonForm({
           aria-selected={!editing}
           onClick={() => onSwitch({ mode: "new", date: dayOf, siblings })}
           className={`shrink-0 rounded-full border px-3.5 py-1.5 text-[15px] font-semibold ${
-            !editing ? "border-ink bg-ink text-paper" : "border-dashed border-pencil/50 text-ink hover:bg-paper"
+            !editing ? "border-accent bg-accent text-on-accent" : "border-dashed border-pencil/50 text-ink hover:bg-paper"
           }`}
         >
           + New lesson
@@ -248,7 +248,7 @@ function LessonForm({
             type="button"
             onClick={save}
             disabled={!canSave}
-            className="w-full rounded-xl bg-ink py-3.5 text-[17px] font-semibold text-paper hover:opacity-90 disabled:opacity-30"
+            className="w-full rounded-xl bg-accent py-3.5 text-[17px] font-semibold text-on-accent hover:opacity-90 disabled:opacity-30"
           >
             {pending
               ? "Saving…"

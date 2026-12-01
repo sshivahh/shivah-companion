@@ -4,7 +4,7 @@ import { useActionState, useRef } from "react";
 import { changePassword, logout } from "@/app/actions";
 import { MIN_PASSWORD_LENGTH } from "@/lib/password-rules";
 import { IconLogout } from "./icons";
-import { ThemeToggle } from "./theme-toggle";
+import { ThemePicker } from "./theme-picker";
 
 const input =
   "w-full rounded-xl border border-rule bg-surface px-4 py-3 text-[17px] outline-none placeholder:text-pencil/70 focus:border-pencil/50";
@@ -19,7 +19,15 @@ export function SettingsView() {
 
   return (
     <div>
-      <div className="max-w-xl space-y-6">
+      <div className="max-w-3xl space-y-6">
+        <section className="rounded-2xl bg-surface p-5 lg:border lg:border-rule" aria-labelledby="theme-heading">
+          <h2 id="theme-heading" className="text-[17px] font-semibold">Theme</h2>
+          <p className="mt-1 mb-5 text-[15px] text-pencil">
+            Pick a light and a dark theme; the sun/moon button switches between them. Saved on this device.
+          </p>
+          <ThemePicker />
+        </section>
+
         <section className="rounded-2xl bg-surface p-5 lg:border lg:border-rule" aria-labelledby="pw">
           <h2 id="pw" className="text-[17px] font-semibold">Password</h2>
           <p className="mt-1 text-[15px] text-pencil">
@@ -50,19 +58,11 @@ export function SettingsView() {
             )}
             <button
               disabled={pending}
-              className="rounded-xl bg-ink px-5 py-3 text-[17px] font-semibold text-paper hover:opacity-90 disabled:opacity-50"
+              className="rounded-xl bg-accent px-5 py-3 text-[17px] font-semibold text-on-accent hover:opacity-90 disabled:opacity-50"
             >
               {pending ? "Changing…" : "Change password"}
             </button>
           </form>
-        </section>
-
-        <section className="flex items-center justify-between gap-4 rounded-2xl bg-surface p-5 lg:border lg:border-rule">
-          <div>
-            <h2 className="text-[17px] font-semibold">Theme</h2>
-            <p className="mt-1 text-[15px] text-pencil">Switch between light and dark on this device.</p>
-          </div>
-          <ThemeToggle className="shrink-0" />
         </section>
 
         <section className="rounded-2xl bg-surface p-5 lg:border lg:border-rule">
