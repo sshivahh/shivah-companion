@@ -9,6 +9,7 @@ import { isYmd } from "@/lib/dates";
 import { STUDENT_COLORS } from "@/lib/colors";
 import { isTime } from "@/lib/lessons";
 import { MAX_AMOUNT, isCategory, type MoneyType } from "@/lib/money";
+import { LIMITS as WL, capitalizeFirst, exerciseKey, isMuscleGroup, isWorkoutType } from "@/lib/workouts";
 
 const refresh = () => revalidatePath("/", "layout");
 
@@ -177,5 +178,134 @@ export async function saveTransaction(input: TransactionInput, id?: string) {
 export async function deleteTransaction(id: string) {
   await requireAuth();
   await db.transaction.delete({ where: { id } });
+  refresh();
+}
+
+// ---------- Workouts ----------
+
+type WorkoutInput = {
+  date: string;
+  type?: string | null;
+  note?: string | null;
+  exercises: { name: string; sets: { weight: number | null; reps: number | null }[] }[];
+};
+
+function cleanWorkout(input: WorkoutInput) {
+  if (!isYmd(input.date)) throw new Error("Pick a valid date");
+  if (input.type != null && !isWorkoutType(input.type)) throw new Error("Pick push, pull or legs");
+  const type = isWorkoutType(input.type) ? input.type : null;
+  const note = (input.note ?? "").trim().slice(0, WL.note) || null;
+  if (input.exercises.length > WL.exercises) throw new Error(`Keep it under ${WL.exercises} exercises`);
+
+  const num = (v: unknown, max: number, int: boolean) => {
+    if (v === null || v === undefined || v === "") return null;
+    const n = Number(v);
+    if (!Number.isFinite(n) || n < 0 || n > max) throw new Error("Check the weights and reps");
+    return int ? Math.round(n) : Math.round(n * 100) / 100;
+  };
+
+  const exercises = input.exercises.map((e) => {
+    const name = capitalizeFirst(String(e.name ?? "")).slice(0, WL.name);
+    if (!name) throw new Error("Give every exercise a name");
+    if (e.sets.length > WL.sets) throw new Error(`Keep it under ${WL.sets} sets per exercise`);
+    const sets = e.sets
+      .map((s) => ({ weight: num(s.weight, WL.maxWeight, false), reps: num(s.reps, WL.maxReps, true) }))
+      .filter((s) => s.weight !== null || s.reps !== null); // drop completely empty sets
+    return { name, sets };
+  });
+  return { date: input.date, type, note, exercises };
+}
+
+type Result<T = object> = ({ error?: undefined } & T) | { error: string };
+
+/** Expected problems (bad input, duplicates) come back as { error } so the message survives production builds. */
+const asError = (e: unknown) => ({ error: e instanceof Error ? e.message : "Something went wrong. Try again." });
+
+/** Creates or replaces a workout with all its exercises and sets. */
+export async function saveWorkout(input: WorkoutInput, id?: string): Promise<Result<{ id: string }>> {
+  await requireAuth();
+  let w: ReturnType<typeof cleanWorkout>;
+  try {
+    w = cleanWorkout(input);
+  } catch (e) {
+    return asError(e);
+  }
+  const exercises = {
+    create: w.exercises.map((e, i) => ({
+      name: e.name,
+      position: i,
+      sets: { create: e.sets.map((s, j) => ({ position: j, weight: s.weight, reps: s.reps })) },
+    })),
+  };
+  const saved = await db.$transaction(async (tx) => {
+    if (id) {
+      await tx.workoutExercise.deleteMany({ where: { sessionId: id } });
+      return tx.workoutSession.update({ where: { id }, data: { date: w.date, type: w.type, note: w.note, exercises } });
+    }
+    return tx.workoutSession.create({ data: { date: w.date, type: w.type, note: w.note, exercises } });
+  });
+  // New names typed while logging join the library (under "Other") so they autocomplete next time.
+  await db.exercise.createMany({
+    data: w.exercises.map((e) => ({ name: e.name, key: exerciseKey(e.name), group: "other" })),
+    skipDuplicates: true,
+  });
+  refresh();
+  return { id: saved.id };
+}
+
+export async function deleteWorkout(id: string) {
+  await requireAuth();
+  await db.workoutSession.delete({ where: { id } });
+  refresh();
+}
+
+// ---------- Exercise library ----------
+
+function cleanExercise(name: string, group: string) {
+  const clean = capitalizeFirst(String(name ?? "")).slice(0, WL.name);
+  if (!clean) throw new Error("Give the exercise a name");
+  if (!isMuscleGroup(group)) throw new Error("Pick a muscle group");
+  return { name: clean, key: exerciseKey(clean), group };
+}
+
+export async function createExercise(name: string, group: string): Promise<Result> {
+  await requireAuth();
+  let e: ReturnType<typeof cleanExercise>;
+  try {
+    e = cleanExercise(name, group);
+  } catch (err) {
+    return asError(err);
+  }
+  if (await db.exercise.findUnique({ where: { key: e.key } })) return { error: `"${e.name}" is already in your exercises` };
+  await db.exercise.create({ data: e });
+  refresh();
+  return {};
+}
+
+/** Renaming also updates past workouts that used the old name. */
+export async function updateExercise(id: string, name: string, group: string): Promise<Result> {
+  await requireAuth();
+  let e: ReturnType<typeof cleanExercise>;
+  try {
+    e = cleanExercise(name, group);
+  } catch (err) {
+    return asError(err);
+  }
+  const current = await db.exercise.findUnique({ where: { id } });
+  if (!current) return { error: "That exercise no longer exists" };
+  const clash = await db.exercise.findUnique({ where: { key: e.key } });
+  if (clash && clash.id !== id) return { error: `"${e.name}" is already in your exercises` };
+  await db.$transaction([
+    db.exercise.update({ where: { id }, data: e }),
+    db.workoutExercise.updateMany({ where: { name: { equals: current.name, mode: "insensitive" } }, data: { name: e.name } }),
+  ]);
+  refresh();
+  return {};
+}
+
+/** Removes it from the library only; past workouts keep the name. */
+export async function deleteExercise(id: string) {
+  await requireAuth();
+  await db.exercise.delete({ where: { id } });
   refresh();
 }

@@ -22,7 +22,7 @@ export default function LoginPage() {
           placeholder="Password"
           aria-label="Password"
           aria-invalid={Boolean(state?.error)}
-          className="w-full rounded-xl border border-rule bg-surface px-4 py-3.5 text-[17px] outline-none focus:border-ink"
+          className="w-full rounded-xl border border-rule bg-surface px-4 py-3.5 text-[17px] outline-none focus:border-pencil/50"
         />
         {state?.error && (
           <p role="alert" className="px-1 text-[15px] text-red-600 dark:text-red-400">

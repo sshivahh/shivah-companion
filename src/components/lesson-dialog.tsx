@@ -5,6 +5,7 @@ import { deleteLesson, logLesson, updateLesson } from "@/app/actions";
 import type { StudentDTO } from "@/lib/data";
 import { EN_DAYS, EN_MONTHS, parseYmd, weekday } from "@/lib/dates";
 import type { Lesson } from "@/lib/lessons";
+import { useConfirm } from "./confirm-dialog";
 import { DatePicker } from "./date-picker";
 import { Modal } from "./modal";
 import { Register } from "./register";
@@ -124,8 +125,17 @@ function LessonForm({
     });
   }
 
-  function remove() {
-    if (!editing || !confirm("Delete this lesson?")) return;
+  const ask = useConfirm();
+
+  async function remove() {
+    if (!editing) return;
+    const names = editing.studentIds.map((id) => students.find((s) => s.id === id)?.name).filter(Boolean).join(" and ");
+    const ok = await ask({
+      title: "Delete this lesson?",
+      message: `The lesson with ${names || "these students"} on ${longDate(editing.date)}${editing.time ? ` at ${editing.time}` : ""} will be removed. This can't be undone.`,
+      confirmLabel: "Delete lesson",
+    });
+    if (!ok) return;
     start(async () => {
       await deleteLesson({ date: editing.date, time: editing.time });
       onDone();
@@ -227,7 +237,7 @@ function LessonForm({
             rows={3}
             maxLength={2000}
             placeholder="What you covered, homework, anything to remember"
-            className="block w-full resize-y rounded-2xl border border-rule bg-surface px-4 py-3 text-[17px] leading-snug outline-none placeholder:text-pencil/70 focus:border-ink"
+            className="block w-full resize-y rounded-2xl border border-rule bg-surface px-4 py-3 text-[17px] leading-snug outline-none placeholder:text-pencil/70 focus:border-pencil/50"
           />
         </div>
 

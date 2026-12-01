@@ -4,7 +4,8 @@ import { useState, useTransition } from "react";
 import { deleteTransaction, saveTransaction } from "@/app/actions";
 import type { TransactionDTO } from "@/lib/data";
 import { EN_DAYS, EN_MONTHS, parseYmd, relativeLabel, weekday } from "@/lib/dates";
-import { CATEGORIES, type MoneyType, formatNumber, parseAmount } from "@/lib/money";
+import { CATEGORIES, type MoneyType, formatNumber, formatRupiah, parseAmount } from "@/lib/money";
+import { useConfirm } from "./confirm-dialog";
 import { DatePicker } from "./date-picker";
 import { Modal } from "./modal";
 
@@ -66,8 +67,16 @@ function TransactionForm({
     });
   }
 
-  function remove() {
-    if (!editing || !confirm("Delete this entry?")) return;
+  const ask = useConfirm();
+
+  async function remove() {
+    if (!editing) return;
+    const ok = await ask({
+      title: "Delete this entry?",
+      message: `${editing.type === "income" ? "+" : "−"}${formatRupiah(editing.amount)} on ${d} ${EN_MONTHS[m - 1]} will be removed. This can't be undone.`,
+      confirmLabel: "Delete entry",
+    });
+    if (!ok) return;
     start(async () => {
       await deleteTransaction(editing.id);
       onDone();

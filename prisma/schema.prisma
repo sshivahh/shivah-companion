@@ -55,3 +55,59 @@ model Transaction {
 
   @@index([date])
 }
+
+/// The kind of session in a push / pull / legs split.
+enum WorkoutType {
+  push
+  pull
+  legs
+}
+
+/// One gym session on a day.
+model WorkoutSession {
+  id        String            @id @default(cuid())
+  /// Local date as YYYY-MM-DD
+  date      String
+  /// Push, pull or legs day (optional)
+  type      WorkoutType?
+  note      String?
+  createdAt DateTime          @default(now())
+  exercises WorkoutExercise[]
+
+  @@index([date])
+}
+
+/// A movement within a session, e.g. "Bench press".
+model WorkoutExercise {
+  id        String         @id @default(cuid())
+  sessionId String
+  session   WorkoutSession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  name      String
+  position  Int
+  sets      WorkoutSet[]
+
+  @@index([sessionId])
+}
+
+/// One set: weight in kg (empty for bodyweight) and reps.
+model WorkoutSet {
+  id         String          @id @default(cuid())
+  exerciseId String
+  exercise   WorkoutExercise @relation(fields: [exerciseId], references: [id], onDelete: Cascade)
+  position   Int
+  weight     Float?
+  reps       Int?
+
+  @@index([exerciseId])
+}
+
+/// Your exercise library, used for autocomplete when logging workouts.
+model Exercise {
+  id        String   @id @default(cuid())
+  name      String
+  /// Lowercased name, so "bench press" and "Bench Press" count as the same exercise.
+  key       String   @unique
+  /// Muscle group id from src/lib/workouts.ts
+  group     String   @default("other")
+  createdAt DateTime @default(now())
+}

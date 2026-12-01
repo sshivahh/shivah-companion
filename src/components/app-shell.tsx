@@ -16,8 +16,10 @@ import {
   IconSettings,
   IconUsers,
   IconWallet,
+  IconDumbbell,
   IconX,
 } from "./icons";
+import { ConfirmProvider } from "./confirm-dialog";
 import { LessonDialogProvider } from "./lesson-dialog";
 import { ThemeToggle } from "./theme-toggle";
 
@@ -29,7 +31,18 @@ const PAGES: Record<string, { title: string; crumbs: Crumb[] }> = {
   "/lessons/students": { title: "Students", crumbs: [{ label: "Home", href: "/" }, { label: "Lessons", href: "/lessons" }, { label: "Students" }] },
   "/settings": { title: "Settings", crumbs: [{ label: "Home", href: "/" }, { label: "Settings" }] },
   "/money": { title: "Money", crumbs: [{ label: "Home", href: "/" }, { label: "Money" }] },
+  "/workouts": { title: "Workouts", crumbs: [{ label: "Home", href: "/" }, { label: "Workouts" }] },
+  "/workouts/new": { title: "Log workout", crumbs: [{ label: "Home", href: "/" }, { label: "Workouts", href: "/workouts" }, { label: "Log" }] },
+  "/workouts/exercises": { title: "Exercises", crumbs: [{ label: "Home", href: "/" }, { label: "Workouts", href: "/workouts" }, { label: "Exercises" }] },
 };
+
+// Pages with an id in the address, e.g. /workouts/abc123.
+function pageFor(pathname: string) {
+  if (PAGES[pathname]) return PAGES[pathname];
+  if (pathname.startsWith("/workouts/"))
+    return { title: "Edit workout", crumbs: [{ label: "Home", href: "/" }, { label: "Workouts", href: "/workouts" }, { label: "Edit" }] };
+  return undefined;
+}
 
 /**
  * Admin layout on every screen size:
@@ -57,6 +70,7 @@ export function AppShell({
   }
 
   return (
+    <ConfirmProvider>
     <LessonDialogProvider students={students} today={today} marks={marks}>
       {/* Desktop sidebar */}
       <aside className="fixed inset-y-0 left-0 z-30 hidden w-64 flex-col border-r border-rule bg-surface lg:flex">
@@ -74,6 +88,7 @@ export function AppShell({
         </main>
       </div>
     </LessonDialogProvider>
+    </ConfirmProvider>
   );
 }
 
@@ -130,6 +145,31 @@ function SidebarContent({ onNavigate, onClose }: { onNavigate?: () => void; onCl
             <NavLink {...link("/money")} icon={<IconWallet className="h-5 w-5" />}>
               Money
             </NavLink>
+          </li>
+          <li>
+            <div className={`flex items-center gap-3 rounded-lg px-3 py-2.5 text-[15px] font-semibold ${pathname.startsWith("/workouts") ? "text-ink" : "text-pencil"}`}>
+              <IconDumbbell className="h-5 w-5" />
+              Workouts
+            </div>
+            <ul className="ml-[22px] space-y-0.5 border-l border-rule pl-3">
+              <li>
+                <NavLink
+                  href="/workouts"
+                  // Log covers the day/calendar views and the log/edit screens.
+                  active={pathname.startsWith("/workouts") && pathname !== "/workouts/exercises"}
+                  onNavigate={onNavigate}
+                  icon={<IconList className="h-4 w-4" />}
+                  small
+                >
+                  Log
+                </NavLink>
+              </li>
+              <li>
+                <NavLink {...link("/workouts/exercises")} icon={<IconDumbbell className="h-4 w-4" />} small>
+                  Exercises
+                </NavLink>
+              </li>
+            </ul>
           </li>
         </ul>
       </nav>
@@ -230,7 +270,7 @@ function TopBar({ today, onMenu }: { today: string; onMenu: () => void }) {
 }
 
 function PageHeader() {
-  const page = PAGES[usePathname()];
+  const page = pageFor(usePathname());
   if (!page) return null;
   return (
     <div className="mb-5 flex items-end justify-between gap-4 lg:mb-6">

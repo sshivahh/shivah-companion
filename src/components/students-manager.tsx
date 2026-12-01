@@ -4,11 +4,12 @@ import { useState, useTransition } from "react";
 import { createStudent, deleteStudent, setStudentArchived, updateStudent } from "@/app/actions";
 import type { StudentDTO } from "@/lib/data";
 import { STUDENT_COLORS, nextColor } from "@/lib/colors";
+import { useConfirm } from "./confirm-dialog";
 import { IconCheck, IconChevron } from "./icons";
 import { Modal } from "./modal";
 
 const inputClass =
-  "w-full rounded-xl border border-rule bg-surface px-4 py-3 text-[17px] text-ink outline-none placeholder:text-pencil/70 focus:border-ink";
+  "w-full rounded-xl border border-rule bg-surface px-4 py-3 text-[17px] text-ink outline-none placeholder:text-pencil/70 focus:border-pencil/50";
 
 export function StudentsManager({
   students,
@@ -215,6 +216,7 @@ function Editor({ student, total, onDone }: { student: StudentDTO; total: number
   const [color, setColor] = useState(student.color);
   const [pending, start] = useTransition();
   const dirty = name.trim() !== student.name || color !== student.color;
+  const ask = useConfirm();
 
   return (
     <div className="space-y-5">
@@ -256,13 +258,20 @@ function Editor({ student, total, onDone }: { student: StudentDTO; total: number
         <button
           type="button"
           disabled={pending}
-          onClick={() => {
-            if (confirm(`Delete ${student.name} and all ${total} logged lessons? This can't be undone.`)) {
-              start(async () => {
-                await deleteStudent(student.id);
-                onDone();
-              });
-            }
+          onClick={async () => {
+            const ok = await ask({
+              title: `Delete ${student.name}?`,
+              message:
+                total > 0
+                  ? `${student.name} and all ${total} logged lesson${total === 1 ? "" : "s"} will be removed. This can't be undone. To keep their history, use Archive instead.`
+                  : `${student.name} will be removed. They have no logged lessons.`,
+              confirmLabel: "Delete student",
+            });
+            if (!ok) return;
+            start(async () => {
+              await deleteStudent(student.id);
+              onDone();
+            });
           }}
           className="block w-full border-t border-rule px-4 py-3.5 text-left text-[17px] text-red-600 dark:text-red-400"
         >

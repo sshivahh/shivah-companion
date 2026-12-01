@@ -88,3 +88,8 @@ export const IconMenu = ({ className }: P) => (
 export const IconX = ({ className }: P) => (
   <svg {...base} className={className}><path d="M6 6l12 12M18 6 6 18" /></svg>
 );
+export const IconDumbbell = ({ className }: P) => (
+  <svg {...base} className={className}>
+    <path d="M6.5 6.5v11M3.5 9v6M17.5 6.5v11M20.5 9v6M6.5 12h11" />
+  </svg>
+);

@@ -7,7 +7,7 @@ import { IconLogout } from "./icons";
 import { ThemeToggle } from "./theme-toggle";
 
 const input =
-  "w-full rounded-xl border border-rule bg-surface px-4 py-3 text-[17px] outline-none placeholder:text-pencil/70 focus:border-ink";
+  "w-full rounded-xl border border-rule bg-surface px-4 py-3 text-[17px] outline-none placeholder:text-pencil/70 focus:border-pencil/50";
 
 export function SettingsView() {
   const form = useRef<HTMLFormElement>(null);
