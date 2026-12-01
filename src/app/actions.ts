@@ -11,7 +11,14 @@ import { isTime } from "@/lib/lessons";
 import { MAX_AMOUNT, isCategory, type MoneyType } from "@/lib/money";
 import { LIMITS as WL, capitalizeFirst, exerciseKey, isMuscleGroup, isWorkoutType } from "@/lib/workouts";
 
+// After a save, re-render only what depends on the changed data (less server work per save).
+// Lessons and students feed the shared app layout (lesson dialog), so they refresh everything.
 const refresh = () => revalidatePath("/", "layout");
+const refreshMoney = () => {
+  revalidatePath("/money");
+  revalidatePath("/"); // dashboard money card
+};
+const refreshWorkouts = () => revalidatePath("/workouts", "layout");
 
 function cleanName(v: unknown) {
   const name = String(v ?? "").trim().slice(0, 40);
@@ -39,13 +46,24 @@ function cleanLesson(input: LessonInput) {
   return { date: input.date, time, studentIds, note: note || null };
 }
 
+type Db = Pick<typeof db, "session">;
+
+/**
+ * Adds a row for each student not already logged at this date/time, in two queries
+ * however many students there are. (A plain skipDuplicates wouldn't work: rows
+ * without a time are never treated as duplicates by Postgres.)
+ */
+async function addMissingSessions(tx: Db, { date, time, studentIds, note }: ReturnType<typeof cleanLesson>) {
+  const existing = await tx.session.findMany({ where: { date, time, studentId: { in: studentIds } }, select: { studentId: true } });
+  const have = new Set(existing.map((r) => r.studentId));
+  const missing = studentIds.filter((id) => !have.has(id));
+  if (missing.length) await tx.session.createMany({ data: missing.map((studentId) => ({ studentId, date, time, note })) });
+}
+
 // A lesson's note is stored on every student's row for that date/time.
-async function insertLesson({ date, time, studentIds, note }: ReturnType<typeof cleanLesson>) {
-  for (const studentId of studentIds) {
-    const exists = await db.session.findFirst({ where: { studentId, date, time } });
-    if (!exists) await db.session.create({ data: { studentId, date, time, note } });
-  }
-  if (note) await db.session.updateMany({ where: { date, time }, data: { note } });
+async function insertLesson(lesson: ReturnType<typeof cleanLesson>) {
+  await addMissingSessions(db, lesson);
+  if (lesson.note) await db.session.updateMany({ where: { date: lesson.date, time: lesson.time }, data: { note: lesson.note } });
 }
 
 /** Logs one lesson: a session for each student at this date and time. */
@@ -61,10 +79,7 @@ export async function updateLesson(previous: { date: string; time: string | null
   const next = cleanLesson(input);
   await db.$transaction(async (tx) => {
     await tx.session.deleteMany({ where: { date: previous.date, time: previous.time } });
-    for (const studentId of next.studentIds) {
-      const exists = await tx.session.findFirst({ where: { studentId, date: next.date, time: next.time } });
-      if (!exists) await tx.session.create({ data: { studentId, date: next.date, time: next.time, note: next.note } });
-    }
+    await addMissingSessions(tx, next);
     await tx.session.updateMany({ where: { date: next.date, time: next.time }, data: { note: next.note } });
   });
   refresh();
@@ -172,13 +187,13 @@ export async function saveTransaction(input: TransactionInput, id?: string) {
   const data = cleanTransaction(input);
   if (id) await db.transaction.update({ where: { id }, data });
   else await db.transaction.create({ data });
-  refresh();
+  refreshMoney();
 }
 
 export async function deleteTransaction(id: string) {
   await requireAuth();
   await db.transaction.delete({ where: { id } });
-  refresh();
+  refreshMoney();
 }
 
 // ---------- Workouts ----------
@@ -249,14 +264,14 @@ export async function saveWorkout(input: WorkoutInput, id?: string): Promise<Res
     data: w.exercises.map((e) => ({ name: e.name, key: exerciseKey(e.name), group: "other" })),
     skipDuplicates: true,
   });
-  refresh();
+  refreshWorkouts();
   return { id: saved.id };
 }
 
 export async function deleteWorkout(id: string) {
   await requireAuth();
   await db.workoutSession.delete({ where: { id } });
-  refresh();
+  refreshWorkouts();
 }
 
 // ---------- Exercise library ----------
@@ -278,7 +293,7 @@ export async function createExercise(name: string, group: string): Promise<Resul
   }
   if (await db.exercise.findUnique({ where: { key: e.key } })) return { error: `"${e.name}" is already in your exercises` };
   await db.exercise.create({ data: e });
-  refresh();
+  refreshWorkouts();
   return {};
 }
 
@@ -299,7 +314,7 @@ export async function updateExercise(id: string, name: string, group: string): P
     db.exercise.update({ where: { id }, data: e }),
     db.workoutExercise.updateMany({ where: { name: { equals: current.name, mode: "insensitive" } }, data: { name: e.name } }),
   ]);
-  refresh();
+  refreshWorkouts();
   return {};
 }
 
@@ -307,5 +322,5 @@ export async function updateExercise(id: string, name: string, group: string): P
 export async function deleteExercise(id: string) {
   await requireAuth();
   await db.exercise.delete({ where: { id } });
-  refresh();
+  refreshWorkouts();
 }

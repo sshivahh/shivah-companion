@@ -13,7 +13,8 @@
     "set-password": "tsx scripts/set-password.ts",
     "vercel-build": "prisma migrate deploy && next build",
     "copy-from-sqlite": "tsx scripts/copy-from-sqlite.ts",
-    "db:deploy": "prisma migrate deploy"
+    "db:deploy": "prisma migrate deploy",
+    "copy-database": "tsx scripts/copy-database.ts"
   },
   "dependencies": {
     "@prisma/adapter-pg": "^7.10.1",
